@@ -34,8 +34,19 @@ type SearchContextType = {
   locationRegionId: string | null;
   setLocationRegionId: Dispatch<StateUpdater<string | null>>;
 
+  /**
+   * Miles around a point, or past an area's outline. `null` is "Any" for a
+   * point and "Area only" for an area.
+   */
   distance: number | null;
   setDistance: Dispatch<StateUpdater<number | null>>;
+
+  /**
+   * The visitor's own radius pick for a point search (`undefined` until they
+   * pick one): restored when they go from an area back to an address.
+   */
+  pointDistanceChoice: number | null | undefined;
+  setPointDistanceChoice: Dispatch<StateUpdater<number | null | undefined>>;
 };
 
 const SearchContext = createContext<SearchContextType | null>(null);
@@ -66,6 +77,9 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
   );
   const [locationRegionId, setLocationRegionId] = useState<string | null>(null);
   const [distance, setDistance] = useState<number | null>(null);
+  const [pointDistanceChoice, setPointDistanceChoice] = useState<
+    number | null | undefined
+  >(undefined);
 
   const value = useMemo(
     () => ({
@@ -92,6 +106,9 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
 
       distance,
       setDistance,
+
+      pointDistanceChoice,
+      setPointDistanceChoice,
     }),
     [
       results,
@@ -102,6 +119,7 @@ export const SearchProvider = ({ children }: SearchProviderProps) => {
       locationCoords,
       locationRegionId,
       distance,
+      pointDistanceChoice,
     ],
   );
 

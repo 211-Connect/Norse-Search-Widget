@@ -9,6 +9,8 @@ export type DistanceTranslations = {
     plural: string;
   };
   any: string;
+  /** The radius select's first option for an area: no miles past it. */
+  areaOnly: string;
   radius: string;
   everywhere: string;
 };
