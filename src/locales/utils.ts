@@ -33,6 +33,10 @@ export const getAnyDistanceLabel = (locale: string): string => {
   return getTranslations(locale).any;
 };
 
+export const getAreaOnlyLabel = (locale: string): string => {
+  return getTranslations(locale).areaOnly;
+};
+
 export const getRadiusLabel = (locale: string): string => {
   return getTranslations(locale).radius;
 };

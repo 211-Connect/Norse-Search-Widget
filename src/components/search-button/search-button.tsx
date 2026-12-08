@@ -2,7 +2,7 @@ import { Button } from "../../ui/button/button";
 import { useSearchContext } from "../../context/search-context";
 import { useCmsConfig, useConfigContext } from "../../context/config-context";
 import { getEverywhereLabel, getOtherTranslations } from "../../locales/utils";
-import { deriveQueryType } from "../../utils";
+import { deriveQueryType, MAX_AREA_DISTANCE_MI } from "../../utils";
 
 interface SearchButtonProps {
   onClose: () => void;
@@ -53,10 +53,18 @@ export const SearchButton = ({ onClose }: SearchButtonProps) => {
     }
 
     // An area pick searches the area's shape on Norse. `coords` stay as the
-    // distance-sort origin; a radius doesn't apply to an area.
+    // distance-sort origin; `distance` is miles past the outline (at most
+    // MAX_AREA_DISTANCE_MI), left out for "Area only".
     if (locationRegionId && locationParam !== "Everywhere") {
       queryParams.set("region", locationRegionId);
-      queryParams.delete("distance");
+      if (distance && distance > 0) {
+        queryParams.set(
+          "distance",
+          Math.min(distance, MAX_AREA_DISTANCE_MI).toString(),
+        );
+      } else {
+        queryParams.delete("distance");
+      }
     }
 
     if (queryConfig && "query" in queryConfig) {

@@ -99,10 +99,14 @@ and, when a place was picked, its `coords`.
 
 - **Area** (a state, county, city or ZIP that Norse knows the shape of): the
   geocoder hit carries a `region_id`, sent as `region` (e.g. `county:53033`).
-  Norse lists the resources in that area; the radius select is hidden and no
-  `distance` is sent. `coords` stay as the origin for sorting by distance.
+  Norse lists the resources in that area. The radius select stays: picking an
+  area sets it to "Area only" (no `distance` sent), and any other choice is
+  sent as `distance`, the miles past the area's outline (at most 100).
+  `coords` stay as the origin for sorting by distance.
 - **Point** (an address, "Use my location", or a place with no `region_id`):
-  `coords` plus the picked `distance`, a radius search as before.
+  `coords` plus the picked `distance`, a radius search as before. Going back
+  from an area to a point restores the visitor's own radius pick, else the
+  CMS default radius.
 
 See `docs/area-search.md` in Norse for how Norse searches an area.
 

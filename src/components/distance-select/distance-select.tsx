@@ -5,21 +5,31 @@ import { useSearchContext } from "../../context/search-context";
 import {
   getDistanceLabel,
   getAnyDistanceLabel,
+  getAreaOnlyLabel,
   getRadiusLabel,
 } from "../../locales";
+import { MAX_AREA_DISTANCE_MI } from "../../utils";
 import * as styles from "./distance-select.css";
 
 export const DistanceSelect = () => {
   const config = useCmsConfig();
   const configContext = useConfigContext();
-  const { distance, setDistance, locationCoords, locationRegionId } =
-    useSearchContext();
+  const {
+    distance,
+    setDistance,
+    locationCoords,
+    locationRegionId,
+    setPointDistanceChoice,
+  } = useSearchContext();
 
-  // An area (state, county, city, ZIP) is searched as its shape, so there is
-  // no radius to pick. Norse hides its own select the same way.
-  if (locationRegionId) {
-    return null;
-  }
+  // For an area (state, county, city, ZIP) the radius is miles past its
+  // outline, so no radius is "Area only". The API reaches at most
+  // MAX_AREA_DISTANCE_MI past an outline.
+  const radii = locationRegionId
+    ? config.radiusSelectValues.filter(
+        (radius) => Number(radius) <= MAX_AREA_DISTANCE_MI,
+      )
+    : config.radiusSelectValues;
 
   return (
     <div className={styles.radiusGroup}>
@@ -32,15 +42,19 @@ export const DistanceSelect = () => {
       <Select
         id="sw-search-modal-distance-select"
         value={distance ?? "any"}
-        onChange={(value) =>
-          setDistance(value === "any" ? null : Number(value))
-        }
+        onChange={(value) => {
+          const picked = value === "any" ? null : Number(value);
+          setDistance(picked);
+          if (!locationRegionId) setPointDistanceChoice(picked);
+        }}
         options={[
           {
             value: "any",
-            label: getAnyDistanceLabel(configContext.locale),
+            label: locationRegionId
+              ? getAreaOnlyLabel(configContext.locale)
+              : getAnyDistanceLabel(configContext.locale),
           },
-          ...config.radiusSelectValues.map((radius) => ({
+          ...radii.map((radius) => ({
             value: radius,
             label: getDistanceLabel(radius, configContext.locale),
           })),
