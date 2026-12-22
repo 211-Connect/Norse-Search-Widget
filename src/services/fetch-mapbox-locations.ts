@@ -11,9 +11,12 @@ export type MapboxLocation = {
   regionId: string | null;
 };
 
-/** `state:WA`, `county:53033`, `place:5363000` or `zip:98101`. */
+/**
+ * `state:WA`, `county:53033`, `place:5363000` (Census place),
+ * `place:gnis:01522828` (GNIS community, not a Census place) or `zip:98101`.
+ */
 const REGION_ID_PATTERN =
-  /^(state:[A-Z]{2}|county:\d{5}|place:\d{7}|zip:\d{5})$/;
+  /^(state:[A-Z]{2}|county:\d{5}|place:(\d{7}|gnis:\d{8})|zip:\d{5})$/;
 
 type FetchMapboxLocationsParams = {
   query: string;
